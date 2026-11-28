@@ -7,6 +7,9 @@ import cy.jdkdigital.utilitarian.logger.EndsWithMessageFilter;
 import cy.jdkdigital.utilitarian.logger.RegexMessageFilter;
 import cy.jdkdigital.utilitarian.common.block.LapisLampBlock;
 import cy.jdkdigital.utilitarian.common.block.SolicitingCarpet;
+import cy.jdkdigital.utilitarian.common.spawnblocker.SpawnBlockerData;
+import cy.jdkdigital.utilitarian.common.spawnblocker.SpawnBlockerEntities;
+import cy.jdkdigital.utilitarian.common.spawnblocker.SpawnBlockerKind;
 import cy.jdkdigital.utilitarian.logger.StartsWithMessageFilter;
 import cy.jdkdigital.utilitarian.mixin.InvokerShulker;
 import cy.jdkdigital.utilitarian.module.NoSolicitingModule;
@@ -23,9 +26,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -69,8 +74,11 @@ import net.neoforged.neoforge.event.entity.player.BonemealEvent;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerSpawnPhantomsEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ChunkWatchEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.village.VillageSiegeEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.apache.logging.log4j.LogManager;
 
@@ -84,6 +92,8 @@ import java.util.Optional;
 @EventBusSubscriber(modid = Utilitarian.MODID)
 public class EventHandler
 {
+    private static final int SPAWN_BLOCKER_SWEEP_INTERVAL = 20;
+
     @SubscribeEvent
     static void onTooltip(ItemTooltipEvent event) {
         if (event.getItemStack().is(Items.WIND_CHARGE)) {
@@ -119,6 +129,77 @@ public class EventHandler
                 }
             }
         }
+        if (event.getItemStack().is(UtilityBlockModule.THICC_TORCH_ITEM)) {
+            event.getToolTip().add(Component.translatable(Utilitarian.MODID + ".thicc_torch.tooltip", Config.THICC_TORCH_RADIUS.get()).withStyle(ChatFormatting.AQUA));
+        }
+        if (event.getItemStack().is(UtilityBlockModule.CRITTER_CURFEW_ITEM)) {
+            event.getToolTip().add(Component.translatable(Utilitarian.MODID + ".critter_curfew.tooltip", Config.CRITTER_CURFEW_RADIUS.get()).withStyle(ChatFormatting.AQUA));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onSpawnPositionCheck(MobSpawnEvent.PositionCheck event) {
+        if (!Config.SPAWN_BLOCKER_ENABLED.get()) {
+            return;
+        }
+        MobSpawnEvent.PositionCheck.Result current = event.getResult();
+        if (current == MobSpawnEvent.PositionCheck.Result.FAIL) {
+            return;
+        }
+        if (current == MobSpawnEvent.PositionCheck.Result.SUCCEED && !Config.SPAWN_BLOCKER_AGGRESSIVE_CHECKS.get()) {
+            return;
+        }
+        if (Config.SPAWN_BLOCKER_ONLY_NATURAL_SPAWNS.get() && !isNaturalSpawn(event.getSpawnType())) {
+            return;
+        }
+        SpawnBlockerData data = SpawnBlockerData.get(event.getLevel().getLevel());
+        if (data != null && data.blocksSpawn(event.getEntity().getType(), Mth.floor(event.getX()), Mth.floor(event.getY()), Mth.floor(event.getZ()))) {
+            event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onSpawnPhantoms(PlayerSpawnPhantomsEvent event) {
+        if (!Config.SPAWN_BLOCKER_ENABLED.get() || !Config.THICC_TORCH_BLOCKS_PHANTOMS.get()) {
+            return;
+        }
+        if (event.getEntity().level() instanceof ServerLevel level) {
+            SpawnBlockerData data = SpawnBlockerData.get(level);
+            BlockPos pos = event.getEntity().blockPosition();
+            if (data != null && data.isInRange(SpawnBlockerKind.THICC_TORCH, pos.getX(), pos.getY(), pos.getZ())
+                    && SpawnBlockerEntities.isBlocked(SpawnBlockerKind.THICC_TORCH, EntityType.PHANTOM)) {
+                event.setResult(PlayerSpawnPhantomsEvent.Result.DENY);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onVillageSiege(VillageSiegeEvent event) {
+        if (!Config.SPAWN_BLOCKER_ENABLED.get() || !Config.THICC_TORCH_BLOCKS_VILLAGE_SIEGES.get()) {
+            return;
+        }
+        if (event.getLevel() instanceof ServerLevel level) {
+            SpawnBlockerData data = SpawnBlockerData.get(level);
+            Vec3 attempt = event.getAttemptedSpawnPos();
+            if (data != null && data.isInRange(SpawnBlockerKind.THICC_TORCH, Mth.floor(attempt.x), Mth.floor(attempt.y), Mth.floor(attempt.z))
+                    && SpawnBlockerEntities.isBlocked(SpawnBlockerKind.THICC_TORCH, EntityType.ZOMBIE)) {
+                event.setCanceled(true);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void sweepSpawnBlockers(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level && level.getGameTime() % SPAWN_BLOCKER_SWEEP_INTERVAL == 0 && Config.SPAWN_BLOCKER_ENABLED.get()) {
+            SpawnBlockerData data = SpawnBlockerData.get(level);
+            if (data != null) {
+                data.sweep(level);
+            }
+        }
+    }
+
+    private static boolean isNaturalSpawn(EntitySpawnReason reason) {
+        return reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION;
     }
 
     @SubscribeEvent
@@ -131,7 +212,6 @@ public class EventHandler
                             event.setCanceled(true);
                         }
                     } else {
-                        // Off the server thread the join cannot be canceled, so a turned-away trader is removed once it has joined.
                         serverLevel.getServer().execute(() -> {
                             if (isTraderTurnedAway(serverLevel, entity)) {
                                 entity.discard();
@@ -195,7 +275,6 @@ public class EventHandler
         return Helper.locateNearbyNoSoliciting(level, entity.blockPosition()) > 0;
     }
 
-    // Packed positions of the mufflers the server has synced to this client.
     public static final LongSet CLIENT_MUFFLERS = new LongOpenHashSet();
 
     @SubscribeEvent

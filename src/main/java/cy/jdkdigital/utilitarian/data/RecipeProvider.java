@@ -77,6 +77,24 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider.Ru
                         .unlockedBy(getHasName(Items.NOTE_BLOCK), has(Items.NOTE_BLOCK))
                         .requires(ItemTags.WOOL).requires(Items.NOTE_BLOCK)
                         .save(output, ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(Utilitarian.MODID, "sound_muffler")));
+                ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, UtilityBlockModule.THICC_TORCH_ITEM.get(), 1)
+                        .unlockedBy("has_diamond", has(Tags.Items.GEMS_DIAMOND))
+                        .unlockedBy("has_gold_block", has(Tags.Items.STORAGE_BLOCKS_GOLD))
+                        .pattern(" T ").pattern("DGD").pattern(" B ")
+                        .define('T', Ingredient.of(Items.TORCH))
+                        .define('D', Tags.Items.GEMS_DIAMOND)
+                        .define('G', Ingredient.of(Items.GLOWSTONE))
+                        .define('B', Tags.Items.STORAGE_BLOCKS_GOLD)
+                        .save(output, ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(Utilitarian.MODID, "spawn_blocker/thicc_torch")));
+                ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, UtilityBlockModule.CRITTER_CURFEW_ITEM.get(), 1)
+                        .unlockedBy("has_obsidian", has(Tags.Items.OBSIDIANS))
+                        .unlockedBy(getHasName(Items.GLOWSTONE), has(Items.GLOWSTONE))
+                        .pattern(" G ").pattern("OLO").pattern(" G ")
+                        .define('G', Ingredient.of(Items.GLOWSTONE))
+                        .define('O', Tags.Items.OBSIDIANS)
+                        .define('L', Ingredient.of(Items.LANTERN))
+                        .save(output, ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(Utilitarian.MODID, "spawn_blocker/critter_curfew")));
+
                 ShapedRecipeBuilder.shaped(this.items, RecipeCategory.MISC, TPSMeterModule.TPS_METER_ITEM.get(), 1)
                         .unlockedBy(getHasName(Items.COMPARATOR), has(Items.COMPARATOR))
                         .unlockedBy("has_obsidian", has(Tags.Items.OBSIDIANS))

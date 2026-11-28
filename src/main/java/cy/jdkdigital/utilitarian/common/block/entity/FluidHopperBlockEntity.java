@@ -45,14 +45,12 @@ public class FluidHopperBlockEntity extends BlockEntity
             var hasInserted = false;
             var hasSpaceForBucket = blockEntity.internalTank.getAmountAsInt(0) == 0;
 
-            // Drain a waterlogged block above
             var blockStateAbove = level.getBlockState(above);
             if (hasSpaceForBucket && blockStateAbove.hasProperty(BlockStateProperties.WATERLOGGED) && blockStateAbove.getValue(BlockStateProperties.WATERLOGGED) && blockEntity.fillBucket(Fluids.WATER)) {
                 level.setBlockAndUpdate(above, blockStateAbove.setValue(BlockStateProperties.WATERLOGGED, false));
                 hasInserted = true;
             }
 
-            // Pick up a fluid source block above
             if (!hasInserted) {
                 var fluidStateAbove = level.getFluidState(above);
                 if (hasSpaceForBucket && !fluidStateAbove.isEmpty() && fluidStateAbove.isSource() && blockEntity.fillBucket(fluidStateAbove.getType())) {
@@ -61,7 +59,6 @@ public class FluidHopperBlockEntity extends BlockEntity
                 }
             }
 
-            // Pull from a fluid handler above; the tank only accepts the fluid it already holds
             if (!hasInserted) {
                 ResourceHandler<FluidResource> handlerAbove = level.getCapability(Capabilities.Fluid.BLOCK, above, Direction.DOWN);
                 if (handlerAbove != null) {
@@ -70,7 +67,6 @@ public class FluidHopperBlockEntity extends BlockEntity
                 }
             }
 
-            // Empty a full cauldron above
             if (!hasInserted && hasSpaceForBucket && blockStateAbove.is(BlockTags.CAULDRONS)) {
                 var cauldronFluid = blockStateAbove.is(Blocks.WATER_CAULDRON) ? Fluids.WATER : blockStateAbove.is(Blocks.LAVA_CAULDRON) ? Fluids.LAVA : Fluids.EMPTY;
                 if (!cauldronFluid.isSame(Fluids.EMPTY) && blockEntity.fillBucket(cauldronFluid)) {
@@ -78,16 +74,12 @@ public class FluidHopperBlockEntity extends BlockEntity
                 }
             }
 
-            // Push into the fluid handler the hopper faces
             Direction direction = blockState.getValue(HopperBlock.FACING);
             ResourceHandler<FluidResource> facingHandler = level.getCapability(Capabilities.Fluid.BLOCK, blockPos.relative(direction), direction.getOpposite());
             ResourceHandlerUtil.move(blockEntity.internalTank, facingHandler, fluid -> true, FluidType.BUCKET_VOLUME, null);
         }
     }
 
-    /**
-     * Inserts exactly one bucket of the fluid into the tank, or nothing when it does not all fit.
-     */
     private boolean fillBucket(Fluid fluid) {
         try (Transaction transaction = Transaction.openRoot()) {
             if (internalTank.insert(FluidResource.of(fluid), FluidType.BUCKET_VOLUME, transaction) == FluidType.BUCKET_VOLUME) {

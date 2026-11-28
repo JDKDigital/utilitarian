@@ -80,6 +80,8 @@ public class ModelProvider extends net.minecraft.client.data.models.ModelProvide
         blockModels.createTrivialCube(UtilityBlockModule.REDSTONE_CLOCK_BLOCK.get());
         blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(UtilityBlockModule.WELL_BEHAVED_DROPPER.get(), BlockModelGenerators.plainVariant(ModelLocationUtils.getModelLocation(UtilityBlockModule.WELL_BEHAVED_DROPPER.get()))));
         blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(UtilityBlockModule.MAGNET.get(), BlockModelGenerators.plainVariant(ModelLocationUtils.getModelLocation(UtilityBlockModule.MAGNET.get()))));
+        createSpawnBlocker(blockModels, UtilityBlockModule.THICC_TORCH.get());
+        createSpawnBlocker(blockModels, UtilityBlockModule.CRITTER_CURFEW.get());
 
         // TPS meter
         blockModels.createTrivialCube(TPSMeterModule.TPS_METER.get());
@@ -134,6 +136,14 @@ public class ModelProvider extends net.minecraft.client.data.models.ModelProvide
                                                 .select(Direction.WEST, sideBlock.with(BlockModelGenerators.Y_ROT_270))
                                 )
                 );
+    }
+
+    private static void createSpawnBlocker(BlockModelGenerators blockModels, Block block) {
+        Identifier model = ModelLocationUtils.getModelLocation(block);
+        blockModels.blockStateOutput.accept(
+                MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model))
+                        .with(BlockModelGenerators.ROTATIONS_COLUMN_WITH_FACING));
+        blockModels.registerSimpleItemModel(block, model);
     }
 
     private static void createLamp(BlockModelGenerators blockModels, Block block, Block base, boolean inverted) {

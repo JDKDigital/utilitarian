@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:storage_blocks/gold",
+    "D": "#c:gems/diamond",
+    "G": "minecraft:glowstone",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    " T ",
+    "DGD",
+    " B "
+  ],
+  "result": {
+    "id": "utilitarian:thicc_torch"
+  }
+}

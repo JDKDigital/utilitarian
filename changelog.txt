@@ -1,3 +1,9 @@
+26.1.2-0.24.1
+
+- Added the Thicc Torch: stops hostile mobs
+- Added the Critter Curfew: stops animals
+
+
 26.1.2-0.24.0
 
 - Added a magnetRange server config option for how far below a magnet it reaches

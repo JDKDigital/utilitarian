@@ -2,6 +2,7 @@ package cy.jdkdigital.utilitarian.event;
 
 import cy.jdkdigital.utilitarian.Config;
 import cy.jdkdigital.utilitarian.Utilitarian;
+import cy.jdkdigital.utilitarian.common.spawnblocker.SpawnBlockerEntities;
 import cy.jdkdigital.utilitarian.module.*;
 import cy.jdkdigital.utilitarian.network.SyncMufflerData;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -106,6 +108,11 @@ public class ModEventHandler
     }
 
     @SubscribeEvent
+    public static void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(SpawnBlockerEntities::buildFromRegistry);
+    }
+
+    @SubscribeEvent
     public static void registerBlockEntityCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(
                 Capabilities.Item.BLOCK,
@@ -171,6 +178,8 @@ public class ModEventHandler
             event.accept(SnadModule.DRIT_BLOCK_ITEM.get());
             event.accept(SnadModule.GRRASS_BLOCK_ITEM.get());
             event.accept(SnadModule.CURSED_GRRASS_BLOCK_ITEM.get());
+            event.accept(UtilityBlockModule.THICC_TORCH_ITEM.get());
+            event.accept(UtilityBlockModule.CRITTER_CURFEW_ITEM.get());
         }
     }
 }

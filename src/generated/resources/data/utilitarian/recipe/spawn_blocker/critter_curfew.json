@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glowstone",
+    "L": "minecraft:lantern",
+    "O": "#c:obsidians"
+  },
+  "pattern": [
+    " G ",
+    "OLO",
+    " G "
+  ],
+  "result": {
+    "id": "utilitarian:critter_curfew"
+  }
+}

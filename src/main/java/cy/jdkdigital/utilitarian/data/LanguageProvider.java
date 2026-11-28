@@ -32,6 +32,8 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         add("block.utilitarian.redstone_clock.message", "Clock frequency: %s");
         add("item.utilitarian.tps_meter_description", "Outputs a redstone signal based on the dimensions TPS");
         add("item.utilitarian.slime_bucket_description", "Gets visibly excited to see its friends when visiting a slime chunk.");
+        add("utilitarian.thicc_torch.tooltip", "Stops hostile mobs spawning within %s blocks of it. The range is set in the config.");
+        add("utilitarian.critter_curfew.tooltip", "Stops animals, bats, squid and other non hostile mobs spawning within %s blocks of it. The range is set in the config.");
         add("block.utilitarian.lapis_lamp.tooltip", "This is blue right?");
         add("block.utilitarian.lapis_lamp.tooltip2", "Lights up an area on the client side only, it's still dark, you just can't see it.");
 
@@ -66,6 +68,15 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         add("utilitarian.configuration.windChargeAirSupplyEnabled", "Enable Wind Charge Air Supply");
         add("utilitarian.configuration.windChargeAirAmount", "Wind Charge Air Amount");
         add("utilitarian.configuration.cursedEarthEnabled", "Enable Cursed Earth");
+        add("utilitarian.configuration.spawnBlockerEnabled", "Enable Spawn Blockers");
+        add("utilitarian.configuration.thiccTorchRadius", "Thicc Torch Radius");
+        add("utilitarian.configuration.critterCurfewRadius", "Critter Curfew Radius");
+        add("utilitarian.configuration.spawnBlockerOnlyNaturalSpawns", "Block Only Natural Spawns");
+        add("utilitarian.configuration.thiccTorchBlocksPhantoms", "Thicc Torch Blocks Phantoms");
+        add("utilitarian.configuration.thiccTorchBlocksVillageSieges", "Thicc Torch Blocks Village Sieges");
+        add("utilitarian.configuration.thiccTorchEntityOverrides", "Thicc Torch Entity Overrides");
+        add("utilitarian.configuration.critterCurfewEntityOverrides", "Critter Curfew Entity Overrides");
+        add("utilitarian.configuration.spawnBlockerAggressiveChecks", "Aggressive Spawn Checks");
     }
 
     @Override

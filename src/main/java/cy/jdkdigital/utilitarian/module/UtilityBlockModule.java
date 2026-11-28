@@ -6,6 +6,7 @@ import cy.jdkdigital.utilitarian.common.block.entity.FluidHopperBlockEntity;
 import cy.jdkdigital.utilitarian.common.block.entity.RedstoneClockBlockEntity;
 import cy.jdkdigital.utilitarian.common.block.entity.WellBehavedDropperBlockEntity;
 import cy.jdkdigital.utilitarian.common.item.AngelBlockItem;
+import cy.jdkdigital.utilitarian.common.spawnblocker.SpawnBlockerKind;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
@@ -61,6 +62,12 @@ public class UtilityBlockModule
     public static DeferredHolder<Block, Block> MAGNET;
     public static DeferredHolder<Item, BlockItem> MAGNET_ITEM;
 
+    public static DeferredHolder<Block, Block> THICC_TORCH;
+    public static DeferredHolder<Item, BlockItem> THICC_TORCH_ITEM;
+
+    public static DeferredHolder<Block, Block> CRITTER_CURFEW;
+    public static DeferredHolder<Item, BlockItem> CRITTER_CURFEW_ITEM;
+
     public static TagKey<PoiType> SOUND_MUFFLER_POI_TAG = TagKey.create(Registries.POINT_OF_INTEREST_TYPE, Identifier.fromNamespaceAndPath(Utilitarian.MODID, "sound_muffler"));
     public static DeferredHolder<PoiType, PoiType> SOUND_MUFFLER_POI;
 
@@ -96,6 +103,12 @@ public class UtilityBlockModule
 
         MAGNET = Utilitarian.BLOCKS.registerBlock("magnet", MagnetBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).noOcclusion());
         MAGNET_ITEM = Utilitarian.ITEMS.registerSimpleBlockItem(MAGNET);
+
+        THICC_TORCH = Utilitarian.BLOCKS.registerBlock("thicc_torch", p -> new SpawnBlockerBlock(SpawnBlockerKind.THICC_TORCH, SpawnBlockerBlock.THICC_TORCH_SHAPES, p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN).mapColor(MapColor.COLOR_ORANGE).lightLevel(state -> 15));
+        THICC_TORCH_ITEM = Utilitarian.ITEMS.registerSimpleBlockItem(THICC_TORCH);
+
+        CRITTER_CURFEW = Utilitarian.BLOCKS.registerBlock("critter_curfew", p -> new SpawnBlockerBlock(SpawnBlockerKind.CRITTER_CURFEW, SpawnBlockerBlock.CRITTER_CURFEW_SHAPES, p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN).mapColor(MapColor.COLOR_CYAN).lightLevel(state -> 15));
+        CRITTER_CURFEW_ITEM = Utilitarian.ITEMS.registerSimpleBlockItem(CRITTER_CURFEW);
 
         SOUND_MUFFLER_POI = Utilitarian.POI_TYPES.register("sound_muffler", () -> {
             Set<BlockState> blockStates = new HashSet<>(SOUND_MUFFLER.get().getStateDefinition().getPossibleStates());

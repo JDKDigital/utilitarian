@@ -91,6 +91,8 @@ public class LootDataProvider implements DataProvider
             dropSelf(UtilityBlockModule.LAPIS_LAMP.get());
             dropSelf(UtilityBlockModule.INVERTED_LAPIS_LAMP.get());
             dropSelf(UtilityBlockModule.INVERTED_REDSTONE_LAMP.get());
+            dropSelf(UtilityBlockModule.THICC_TORCH.get());
+            dropSelf(UtilityBlockModule.CRITTER_CURFEW.get());
             dropSelf(TPSMeterModule.TPS_METER.get());
             dropSelf(SnadModule.SNAD_BLOCK.get());
             dropSelf(SnadModule.RED_SNAD_BLOCK.get());

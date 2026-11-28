@@ -3,6 +3,8 @@
     "utilitarian:tps_meter",
     "utilitarian:fluid_hopper",
     "utilitarian:redstone_clock",
-    "utilitarian:well_behaved_dropper"
+    "utilitarian:well_behaved_dropper",
+    "utilitarian:thicc_torch",
+    "utilitarian:critter_curfew"
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "utilitarian:block/thicc_torch",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "utilitarian:block/thicc_torch",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "utilitarian:block/thicc_torch",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "utilitarian:block/thicc_torch",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "utilitarian:block/thicc_torch"
+    },
+    "facing=west": {
+      "model": "utilitarian:block/thicc_torch",
+      "x": 90,
+      "y": 270
+    }
+  }
+}
