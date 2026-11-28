@@ -2,11 +2,9 @@ package cy.jdkdigital.utilitarian.common.block;
 
 import cy.jdkdigital.utilitarian.Config;
 import cy.jdkdigital.utilitarian.module.SnadModule;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -17,9 +15,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.Block;
@@ -44,7 +39,6 @@ public class CursedGrrassBlock extends Block
         }
     }
 
-    // TODO MC 26.1: appendHoverText removed from Block - block tooltips now handled via BlockItem subclass or data components
     // @Override
     // public void appendHoverText(...) { ... }
 

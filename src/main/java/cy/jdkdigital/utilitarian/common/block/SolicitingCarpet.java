@@ -1,19 +1,11 @@
 package cy.jdkdigital.utilitarian.common.block;
 
-import cy.jdkdigital.utilitarian.module.NoSolicitingModule;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
-import java.util.List;
 
 public class SolicitingCarpet extends CarpetBlock
 {
@@ -22,7 +14,6 @@ public class SolicitingCarpet extends CarpetBlock
         this.registerDefaultState(this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
     }
 
-    // TODO MC 26.1: appendHoverText removed from Block
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext pContext) {

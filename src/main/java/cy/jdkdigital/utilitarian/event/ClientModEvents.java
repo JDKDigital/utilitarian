@@ -15,7 +15,6 @@ import java.util.List;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -41,16 +40,6 @@ public class ClientModEvents
 
     }
 
-    @SubscribeEvent
-    public static void init(final FMLClientSetupEvent event) {
-        // TODO MC 26.1: ItemProperties and ItemBlockRenderTypes removed.
-        // Item model predicates and render type overrides are now data-driven via JSON model files.
-        // ItemProperties.register(UtilityItemModule.TROWEL.get(), Identifier.withDefaultNamespace("extended"), ...);
-        // ItemProperties.register(UtilityItemModule.SLIME_BUCKET.get(), Identifier.withDefaultNamespace("slimed"), ...);
-    }
-
-    // TODO MC 26.1: Item color handlers are now data-driven via model JSON tint sources.
-    // Block tint source registration uses RegisterColorHandlersEvent.BlockTintSources.
     @SubscribeEvent
     public static void registerBlockColors(final RegisterColorHandlersEvent.BlockTintSources event) {
         event.register(List.of(BlockTintSources.grassBlock()), SnadModule.GRRASS_BLOCK.get());

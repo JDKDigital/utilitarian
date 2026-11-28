@@ -82,6 +82,7 @@
   "utilitarian.configuration.logSuppressorEndsWithMessages": "Log Suppressor EndsWith Messages",
   "utilitarian.configuration.logSuppressorRegexMessages": "Log Suppressor Regex Messages",
   "utilitarian.configuration.logSuppressorStartsWithMessages": "Log Suppressor StartsWith Messages",
+  "utilitarian.configuration.magnetRange": "Magnet Range",
   "utilitarian.configuration.minimumRedstoneClockTick": "Minimum Redstone Clock Tick Rate",
   "utilitarian.configuration.noRaiderEnabled": "Enable No-Raider",
   "utilitarian.configuration.noSolicitingChunkRangeBanner": "No Soliciting Banner ChunkRange",

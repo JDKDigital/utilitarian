@@ -4,15 +4,11 @@ import com.mojang.serialization.MapCodec;
 import cy.jdkdigital.utilitarian.Config;
 import cy.jdkdigital.utilitarian.common.block.entity.RedstoneClockBlockEntity;
 import cy.jdkdigital.utilitarian.module.UtilityBlockModule;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -28,7 +24,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 
 public class RedstoneClockBlock extends BaseEntityBlock
 {
@@ -106,7 +101,6 @@ public class RedstoneClockBlock extends BaseEntityBlock
         }
     }
 
-    // TODO MC 26.1: appendHoverText removed from Block
     @Override
     public boolean isSignalSource(BlockState pState) {
         return true;

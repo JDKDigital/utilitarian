@@ -52,6 +52,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         add("utilitarian.configuration.noSolicitingChunkRangeCarpet", "No Soliciting Carpet ChunkRange");
         add("utilitarian.configuration.noRaiderEnabled", "Enable No-Raider");
         add("utilitarian.configuration.soundMufflerBlockRange", "Sound Muffler BlockRange");
+        add("utilitarian.configuration.magnetRange", "Magnet Range");
         add("utilitarian.configuration.hoePlantingEnabled", "Enable Hoe Planting");
         add("utilitarian.configuration.additionalGrowthHeight", "Snad Additional Growth Height");
         add("utilitarian.configuration.additionalGrowthTicks", "Snad Additional Growth Ticks");

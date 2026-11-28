@@ -1,11 +1,16 @@
 package cy.jdkdigital.utilitarian.integration;
 
+import cy.jdkdigital.utilitarian.common.item.RestrainingOrder;
+import cy.jdkdigital.utilitarian.module.NoSolicitingModule;
 import net.minecraft.world.entity.player.Player;
+import top.theillusivec4.curios.api.CuriosApi;
+
 
 public class CuriosIntegration
 {
-    // TODO MC 26.1: Curios API not yet available for 26.1 — disabled until ported
     public static boolean hasRestrainingOrder(Player player) {
-        return false;
+        return CuriosApi.getCuriosInventory(player)
+                .map(inventory -> inventory.isEquipped(stack -> stack.is(NoSolicitingModule.RESTRAINING_ORDER) && RestrainingOrder.isEnabledRestrainingOrder(stack)))
+                .orElse(false);
     }
 }

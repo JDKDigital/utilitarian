@@ -1,11 +1,12 @@
 package cy.jdkdigital.utilitarian.event;
 
-import com.mojang.datafixers.util.Pair;
 import cy.jdkdigital.utilitarian.Config;
 import cy.jdkdigital.utilitarian.Utilitarian;
 import cy.jdkdigital.utilitarian.logger.ContainsMessageFilter;
 import cy.jdkdigital.utilitarian.logger.EndsWithMessageFilter;
 import cy.jdkdigital.utilitarian.logger.RegexMessageFilter;
+import cy.jdkdigital.utilitarian.common.block.LapisLampBlock;
+import cy.jdkdigital.utilitarian.common.block.SolicitingCarpet;
 import cy.jdkdigital.utilitarian.logger.StartsWithMessageFilter;
 import cy.jdkdigital.utilitarian.mixin.InvokerShulker;
 import cy.jdkdigital.utilitarian.module.NoSolicitingModule;
@@ -17,15 +18,14 @@ import cy.jdkdigital.utilitarian.util.Helper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -44,11 +44,12 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FarmlandBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -63,6 +64,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.entity.player.BonemealEvent;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -72,10 +74,12 @@ import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.apache.logging.log4j.LogManager;
 
-import java.util.ArrayList;
-import java.util.HashSet;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+
+import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 @EventBusSubscriber(modid = Utilitarian.MODID)
 public class EventHandler
@@ -88,6 +92,33 @@ public class EventHandler
         if (event.getItemStack().is(UtilityBlockModule.SOUND_MUFFLER_ITEM)) {
             event.getToolTip().add(Component.translatable(Utilitarian.MODID + ".sound_muffler.tooltip", Config.SOUND_MUFFLER_BLOCK_RANGE.get()).withStyle(ChatFormatting.AQUA));
         }
+        if (event.getItemStack().is(NoSolicitingModule.NO_RAIDER_BLOCK_ITEM)) {
+            event.getToolTip().add(Component.translatable(Utilitarian.MODID + ".no_raider.description").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+        }
+        if (event.getItemStack().is(SnadModule.GRRASS_BLOCK_ITEM)) {
+            event.getToolTip().add(Component.translatable(Utilitarian.MODID + ".grrass.description").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+        }
+        if (event.getItemStack().is(SnadModule.CURSED_GRRASS_BLOCK_ITEM)) {
+            event.getToolTip().add(Component.translatable(Utilitarian.MODID + ".cursed_grrass.description").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+        }
+        if (event.getItemStack().is(SnadModule.DRIT_BLOCK_ITEM)) {
+            event.getToolTip().add(Component.translatable(Utilitarian.MODID + ".drit.description").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+        }
+        if (event.getItemStack().is(UtilityBlockModule.REDSTONE_CLOCK_BLOCK_ITEM)) {
+            event.getToolTip().add(Component.translatable("item." + Utilitarian.MODID + ".redstone_clock.description").withStyle(ChatFormatting.GOLD));
+        }
+        if (event.getItemStack().getItem() instanceof BlockItem blockItem) {
+            if (blockItem.getBlock() instanceof LapisLampBlock) {
+                event.getToolTip().add(Component.translatable("block." + Utilitarian.MODID + ".lapis_lamp.tooltip").withStyle(ChatFormatting.ITALIC, ChatFormatting.LIGHT_PURPLE));
+                event.getToolTip().add(Component.translatable("block." + Utilitarian.MODID + ".lapis_lamp.tooltip2").withStyle(ChatFormatting.GREEN));
+            }
+            if (blockItem.getBlock() instanceof SolicitingCarpet) {
+                event.getToolTip().add(Component.translatable(Utilitarian.MODID + ".soliciting_carpet.tooltip").withStyle(ChatFormatting.GOLD));
+                if (blockItem.getBlock().defaultBlockState().is(NoSolicitingModule.TRAPPED_SOLICITING_CARPETS)) {
+                    event.getToolTip().add(Component.translatable(Utilitarian.MODID + ".soliciting_carpet.tooltip_trapped").withStyle(ChatFormatting.DARK_RED));
+                }
+            }
+        }
     }
 
     @SubscribeEvent
@@ -95,24 +126,18 @@ public class EventHandler
         if (Config.NO_SOLICITING_ENABLED.get()) {
             if (!event.loadedFromDisk() && event.getLevel() instanceof ServerLevel serverLevel && event.getEntity() instanceof LivingEntity entity) {
                 if (entity.getType().builtInRegistryHolder().is(NoSolicitingModule.TRADER_BLACKLIST)) {
-
-                    serverLevel.getServer().execute(() -> {
-                        var nearbySoliciting = Helper.locateNearbySoliciting(serverLevel, event.getEntity().blockPosition());
-                        if (!nearbySoliciting.isEmpty()) {
-                            // TP to nearest soliciting carpet
-                            var pos = nearbySoliciting.getFirst();
-                            entity.setPos(pos.getX(), pos.getY(), pos.getZ());
-                            if (serverLevel.getBlockState(pos).is(NoSolicitingModule.TRAPPED_SOLICITING_CARPETS)) {
-                                // and die
-                                entity.kill(serverLevel);
-                            }
-                        } else {
-                            var nearbyNoSolicitingCount = Helper.locateNearbyNoSoliciting(serverLevel, event.getEntity().blockPosition());
-                            if (nearbyNoSolicitingCount > 0) {
-                                event.setCanceled(true);
-                            }
+                    if (serverLevel.getServer().isSameThread()) {
+                        if (isTraderTurnedAway(serverLevel, entity)) {
+                            event.setCanceled(true);
                         }
-                    });
+                    } else {
+                        // Off the server thread the join cannot be canceled, so a turned-away trader is removed once it has joined.
+                        serverLevel.getServer().execute(() -> {
+                            if (isTraderTurnedAway(serverLevel, entity)) {
+                                entity.discard();
+                            }
+                        });
+                    }
                 }
             }
         }
@@ -142,68 +167,73 @@ public class EventHandler
                 });
             }
         }
-        if (!event.loadedFromDisk() && Config.NO_RAIDER_ENABLED.get() && event.getLevel() instanceof ServerLevel serverLevel && event.getEntity().getType().builtInRegistryHolder().is(NoSolicitingModule.RAIDER_BLACKLIST)) {
-            var nearbySoliciting = Helper.locateNearbyNoRaider(serverLevel, event.getEntity().blockPosition());
-            if (!nearbySoliciting.isEmpty()) {
-                var outpostTag = serverLevel.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(NoSolicitingModule.RAIDER_OUTPOSTS);
-                Pair<BlockPos, Holder<Structure>> pair = serverLevel.getChunkSource()
-                        .getGenerator()
-                        .findNearestMapStructure(serverLevel, outpostTag, event.getEntity().blockPosition(), 4, false);
+    }
 
-                if (pair != null) {
-                    serverLevel.getServer().execute(() -> event.getEntity().discard());
-                }
-            }
+    @SubscribeEvent
+    public static void onOutpostSpawnPositionCheck(MobSpawnEvent.PositionCheck event) {
+        if (!Config.NO_RAIDER_ENABLED.get()
+                || event.getSpawnType() != EntitySpawnReason.NATURAL
+                || event.getResult() != MobSpawnEvent.PositionCheck.Result.DEFAULT
+                || !event.getEntity().typeHolder().is(NoSolicitingModule.RAIDER_BLACKLIST)) {
+            return;
+        }
+        if (Helper.isInDisabledOutpost(event.getLevel().getLevel(), BlockPos.containing(event.getX(), event.getY(), event.getZ()))) {
+            event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
         }
     }
 
-    public static Set<String> CLIENT_MUFFLER_LIST = new HashSet<>();
+    private static boolean isTraderTurnedAway(ServerLevel level, LivingEntity entity) {
+        var nearbySoliciting = Helper.locateNearbySoliciting(level, entity.blockPosition());
+        if (!nearbySoliciting.isEmpty()) {
+            var pos = nearbySoliciting.getFirst();
+            entity.setPos(pos.getBottomCenter());
+            if (level.getBlockState(pos).is(NoSolicitingModule.TRAPPED_SOLICITING_CARPETS)) {
+                entity.kill(level);
+            }
+            return false;
+        }
+        return Helper.locateNearbyNoSoliciting(level, entity.blockPosition()) > 0;
+    }
+
+    // Packed positions of the mufflers the server has synced to this client.
+    public static final LongSet CLIENT_MUFFLERS = new LongOpenHashSet();
+
     @SubscribeEvent
     static void onSoundAtPosition(PlayLevelSoundEvent.AtPosition event) {
-        var position = new BlockPos((int) event.getPosition().x, (int) event.getPosition().y, (int) event.getPosition().z);
-        if (event.getLevel() instanceof ServerLevel level) {
-            if (level.getServer().isSameThread()) {
-                var nearbySoundMufflers = Helper.locateNearbySoundMuffler(level, position, UtilityBlockModule.SOUND_MUFFLER_POI_TAG);
-                event.setCanceled(!nearbySoundMufflers.isEmpty());
-            }
-        } else {
-            var list = new ArrayList<>(CLIENT_MUFFLER_LIST);
-            for (String s : list) {
-                var mufflerPos = BlockPos.of(Long.parseLong(s));
-                var state = event.getLevel().getBlockState(mufflerPos);
-                if (!state.is(UtilityBlockModule.MUFFLERS)) {
-                    CLIENT_MUFFLER_LIST.remove(s);
-                } else if (state.is(UtilityBlockModule.SOUND_MUFFLER) && mufflerPos.distToCenterSqr(position.getX(), position.getY(), position.getZ()) <= Config.SOUND_MUFFLER_BLOCK_RANGE.get()) {
-                    event.setCanceled(true);
-                    break;
-                }
-            }
+        if (event.getLevel() instanceof ServerLevel level && level.getServer().isSameThread()) {
+            event.setCanceled(Helper.hasNearbySoundMuffler(level, BlockPos.containing(event.getPosition()), UtilityBlockModule.SOUND_MUFFLER_POI_TAG));
         }
     }
 
     @SubscribeEvent
     static void onSoundAtEntity(PlayLevelSoundEvent.AtEntity event) {
-        var position = event.getEntity().blockPosition();
-        if (event.getLevel() instanceof ServerLevel level) {
-            if (level.getServer().isSameThread()) {
-                var nearbySoundMuffler = Helper.locateNearbySoundMuffler(level, position, UtilityBlockModule.SOUND_MUFFLER_POI_TAG);
-                if (!nearbySoundMuffler.isEmpty()) {
-                    event.setCanceled(true);
-                }
-            }
-        } else {
-            var list = new ArrayList<>(CLIENT_MUFFLER_LIST);
-            for (String s : list) {
-                var mufflerPos = BlockPos.of(Long.parseLong(s));
-                var state = event.getLevel().getBlockState(mufflerPos);
-                if (!state.is(UtilityBlockModule.MUFFLERS)) {
-                    CLIENT_MUFFLER_LIST.remove(s);
-                } else if (state.is(UtilityBlockModule.SOUND_MUFFLER) && mufflerPos.distToCenterSqr(position.getX(), position.getY(), position.getZ()) <= Config.SOUND_MUFFLER_BLOCK_RANGE.get()) {
-                    event.setCanceled(true);
-                    break;
-                }
+        if (event.getLevel() instanceof ServerLevel level && level.getServer().isSameThread()) {
+            if (Helper.hasNearbySoundMuffler(level, event.getEntity().blockPosition(), UtilityBlockModule.SOUND_MUFFLER_POI_TAG)) {
+                event.setCanceled(true);
             }
         }
+    }
+
+    public static boolean isMuffledOnClient(Level level, BlockPos position) {
+        if (CLIENT_MUFFLERS.isEmpty()) {
+            return false;
+        }
+        long range = Config.SOUND_MUFFLER_BLOCK_RANGE.get();
+        long rangeSqr = range * range;
+        LongIterator iterator = CLIENT_MUFFLERS.iterator();
+        while (iterator.hasNext()) {
+            BlockPos mufflerPos = BlockPos.of(iterator.nextLong());
+            if (mufflerPos.distSqr(position) > rangeSqr) {
+                continue;
+            }
+            BlockState state = level.getBlockState(mufflerPos);
+            if (!state.is(UtilityBlockModule.MUFFLERS)) {
+                iterator.remove();
+            } else if (state.is(UtilityBlockModule.SOUND_MUFFLER)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @SubscribeEvent
@@ -305,7 +335,10 @@ public class EventHandler
 
     @SubscribeEvent
     public static void chunkWatch(ChunkWatchEvent.Sent event) {
-        PacketDistributor.sendToPlayersTrackingChunk(event.getLevel(), event.getPos(), new SyncMufflerData(event.getChunk().getData(Utilitarian.MUFFLER_BLOCK_LIST), event.getPos().getWorldPosition()));
+        List<String> mufflers = event.getChunk().getExistingDataOrNull(Utilitarian.MUFFLER_BLOCK_LIST);
+        if (mufflers != null && !mufflers.isEmpty()) {
+            PacketDistributor.sendToPlayer(event.getPlayer(), new SyncMufflerData(mufflers, event.getPos().getWorldPosition()));
+        }
     }
 
     @SubscribeEvent

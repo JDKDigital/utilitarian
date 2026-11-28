@@ -1,5 +1,6 @@
 package cy.jdkdigital.utilitarian.mixin;
 
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -23,7 +24,8 @@ public class UtilitarianMixinPlugin implements IMixinConfigPlugin
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.equals("cy.jdkdigital.utilitarian.mixin.MixinMob")) {
-            return LoadingModList.get().getModFileById("letmedespawn") != null && LoadingModList.get().getModFileById("despawntweaks") != null;
+            LoadingModList mods = FMLLoader.getCurrent().getLoadingModList();
+            return mods.getModFileById("letmedespawn") != null && mods.getModFileById("despawntweaks") != null;
         }
         return true;
     }
