@@ -89,7 +89,7 @@ public class EventHandler
                 if (entity.getType().is(NoSolicitingModule.TRADER_BLACKLIST)) {
                     var executor = LogicalSidedProvider.WORKQUEUE.get(LogicalSide.SERVER);
                     executor.tell(new TickTask(0, () -> {
-                        var nearbySoliciting = Helper.locateNearbySoliciting(serverLevel, event.getEntity().blockPosition());
+                        var nearbySoliciting = Helper.locateNearbySoliciting(serverLevel, event.getEntity().blockPosition(), 0);
                         if (!nearbySoliciting.isEmpty()) {
                             // TP to nearest soliciting carpet
                             var pos = nearbySoliciting.getFirst();
@@ -98,11 +98,8 @@ public class EventHandler
                                 // and die
                                 entity.kill();
                             }
-                        } else {
-                            var nearbyNoSolicitingCount = Helper.locateNearbyNoSoliciting(serverLevel, event.getEntity().blockPosition());
-                            if (nearbyNoSolicitingCount > 0) {
-                                entity.discard();
-                            }
+                        } else if (Helper.hasNearbyNoSoliciting(serverLevel, event.getEntity().blockPosition())) {
+                            entity.discard();
                         }
                     }));
                 }
@@ -135,8 +132,7 @@ public class EventHandler
             }
         }
         if (!event.loadedFromDisk() && Config.NO_RAIDER_ENABLED.get() && event.getLevel() instanceof ServerLevel serverLevel && event.getEntity().getType().is(NoSolicitingModule.RAIDER_BLACKLIST)) {
-            var nearbySoliciting = Helper.locateNearbyNoRaider(serverLevel, event.getEntity().blockPosition());
-            if (!nearbySoliciting.isEmpty()) {
+            if (Helper.hasNearbyNoRaider(serverLevel, event.getEntity().blockPosition())) {
                 Registry<Structure> registry = serverLevel.registryAccess().registryOrThrow(Registries.STRUCTURE);
                 registry.getTag(NoSolicitingModule.RAIDER_OUTPOSTS).ifPresent(holders -> {
                     Pair<BlockPos, Holder<Structure>> pair = serverLevel.getChunkSource()
@@ -160,8 +156,9 @@ public class EventHandler
         var position = new BlockPos((int) event.getPosition().x, (int) event.getPosition().y, (int) event.getPosition().z);
         if (event.getLevel() instanceof ServerLevel level) {
             if (level.getServer().isSameThread()) {
-                var nearbySoundMufflers = Helper.locateNearbySoundMuffler(level, position, UtilityBlockModule.SOUND_MUFFLER_POI_TAG);
-                event.setCanceled(!nearbySoundMufflers.isEmpty());
+                if (Helper.hasNearbySoundMuffler(level, position, UtilityBlockModule.SOUND_MUFFLER_POI_TAG)) {
+                    event.setCanceled(true);
+                }
             }
         } else {
             var list = new ArrayList<>(CLIENT_MUFFLER_LIST);
@@ -183,8 +180,7 @@ public class EventHandler
         var position = event.getEntity().blockPosition();
         if (event.getLevel() instanceof ServerLevel level) {
             if (level.getServer().isSameThread()) {
-                var nearbySoundMuffler = Helper.locateNearbySoundMuffler(level, position, UtilityBlockModule.SOUND_MUFFLER_POI_TAG);
-                if (!nearbySoundMuffler.isEmpty()) {
+                if (Helper.hasNearbySoundMuffler(level, position, UtilityBlockModule.SOUND_MUFFLER_POI_TAG)) {
                     event.setCanceled(true);
                 }
             }
