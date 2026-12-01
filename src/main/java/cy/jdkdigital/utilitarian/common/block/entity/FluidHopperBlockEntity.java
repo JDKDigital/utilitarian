@@ -4,6 +4,8 @@ import cy.jdkdigital.utilitarian.Config;
 import cy.jdkdigital.utilitarian.module.UtilityBlockModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -20,10 +22,27 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 public class FluidHopperBlockEntity extends BlockEntity
 {
     int tick = 0;
-    public IFluidHandler internalTank = new FluidTank(1000, p -> true);
+    public final FluidTank internalTank = new FluidTank(1000, p -> true) {
+        @Override
+        protected void onContentsChanged() {
+            setChanged();
+        }
+    };
 
     public FluidHopperBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(UtilityBlockModule.FLUID_HOPPER_BLOCK_ENTITY.get(), pPos, pBlockState);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("tank", internalTank.writeToNBT(registries, new CompoundTag()));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        internalTank.readFromNBT(registries, tag.getCompound("tank"));
     }
 
     public static <E extends BlockEntity> void tick(Level level, BlockPos blockPos, BlockState blockState, FluidHopperBlockEntity blockEntity) {

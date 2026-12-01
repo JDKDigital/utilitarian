@@ -31,7 +31,9 @@ public record SyncMufflerData(List<String> data, BlockPos chunkPos) implements C
     }
 
     public static void clientHandle(final SyncMufflerData data, final IPayloadContext context) {
-        EventHandler.CLIENT_MUFFLER_LIST.addAll(data.data);
+        for (String pos : data.data) {
+            EventHandler.CLIENT_MUFFLERS.add(Long.parseLong(pos));
+        }
     }
 
     public static void serverHandle(final SyncMufflerData data, final IPayloadContext context) {

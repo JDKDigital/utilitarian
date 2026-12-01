@@ -98,6 +98,7 @@
   "utilitarian.configuration.noSolicitingChunkRangeCarpet": "No Soliciting Carpet ChunkRange",
   "utilitarian.configuration.noRaiderEnabled": "Enable No-Raider",
   "utilitarian.configuration.soundMufflerBlockRange": "Sound Muffler BlockRange",
+  "utilitarian.configuration.magnetRange": "Magnet Range",
   "utilitarian.configuration.hoePlantingEnabled": "Enable Hoe Planting",
   "utilitarian.configuration.additionalGrowthHeight": "Snad Additional Growth Height",
   "utilitarian.configuration.additionalGrowthTicks": "Snad Additional Growth Ticks",

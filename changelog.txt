@@ -1,5 +1,12 @@
-1.21.1-0.19.3-pre
+1.21.1-0.20.0
 
+- Added a magnetRange server config option for how far below a magnet it reaches
+- No Raider block now only stops pillagers spawning naturally inside the outpost it is placed in
+- Fixed server lag from sound mufflers searching for nearby mufflers
+- Sound mufflers now also catch sounds that start on the client by themselves, such as looping and delayed sounds
+- Fixed muffler data being sent to every player instead of only the players watching that chunk
+- Fixed the fluid hopper losing the fluid it held when its chunk unloaded or the world was saved
+- Faster restraining order check when a trader arrives (Vonr)
 - Fixed some tags
 
 

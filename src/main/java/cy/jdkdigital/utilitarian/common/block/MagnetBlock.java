@@ -1,5 +1,6 @@
 package cy.jdkdigital.utilitarian.common.block;
 
+import cy.jdkdigital.utilitarian.Config;
 import cy.jdkdigital.utilitarian.Utilitarian;
 import cy.jdkdigital.utilitarian.common.entity.RisingBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -34,9 +35,11 @@ public class MagnetBlock extends Block
         if (noSignal != state.getValue(BlockStateProperties.ENABLED)) {
             // Switch state
             level.setBlock(pos, state.setValue(BlockStateProperties.ENABLED, noSignal), flags);
+            int range = Config.MAGNET_RANGE.get();
+            AABB reach = new AABB(pos).setMinY(Math.max(pos.getY() - range, level.getMinBuildHeight()));
             if (noSignal) {
                 // release any RisingBlockEntity underneath
-                level.getEntitiesOfClass(RisingBlockEntity.class, (new AABB(pos)).setMinY(pos.getY()-10)).forEach(risingBlockEntity -> {
+                level.getEntitiesOfClass(RisingBlockEntity.class, reach).forEach(risingBlockEntity -> {
                     FallingBlockEntity fallingBlockEntity = FallingBlockEntity.fall(level, risingBlockEntity.blockPosition(), risingBlockEntity.blockState);
                     if (risingBlockEntity.blockState.getBlock() instanceof FallingBlock fallingBlock) {
                         fallingBlock.falling(fallingBlockEntity);
@@ -45,16 +48,20 @@ public class MagnetBlock extends Block
                 });
             } else {
                 // pick up any FallingBlockEntity underneath
-                level.getEntitiesOfClass(FallingBlockEntity.class, (new AABB(pos)).setMinY(pos.getY()-10)).forEach(fallingBlockEntity -> {
+                level.getEntitiesOfClass(FallingBlockEntity.class, reach).forEach(fallingBlockEntity -> {
                     RisingBlockEntity.rise(level, fallingBlockEntity.blockPosition(), fallingBlockEntity.blockState);
                     fallingBlockEntity.discard();
                 });
 
                 // if no RisingBlockEntity underneath, create one from first block found (from block tag)
-                for (int i = 1; i < 10; i++) { // TODO config for magnet range
-                    var stateBelow = level.getBlockState(pos.below(i));
+                for (int i = 1; i <= range; i++) {
+                    BlockPos below = pos.below(i);
+                    if (level.isOutsideBuildHeight(below)) {
+                        break;
+                    }
+                    var stateBelow = level.getBlockState(below);
                     if (stateBelow.is(Utilitarian.MAGNET_VALID_BLOCKS)) {
-                        RisingBlockEntity.rise(level, pos.below(i), stateBelow);
+                        RisingBlockEntity.rise(level, below, stateBelow);
                         break;
                     } else if (!stateBelow.isAir()) {
                         break;

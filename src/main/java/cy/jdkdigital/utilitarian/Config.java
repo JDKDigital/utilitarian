@@ -78,6 +78,10 @@ public class Config
             .comment("Block range for muffling sounds with the sound muffler.")
             .defineInRange("soundMufflerBlockRange", 8, 1, Integer.MAX_VALUE);
 
+    public static final ModConfigSpec.IntValue MAGNET_RANGE = SERVER_BUILDER
+            .comment("How many blocks below a magnet it reaches, both to lift a block and to catch falling and rising blocks.")
+            .defineInRange("magnetRange", 9, 1, 256);
+
     public static final ModConfigSpec.BooleanValue HOE_PLANTING_ENABLED = SERVER_BUILDER
             .comment("Enable Hoe planting module").define("hoePlantingEnabled", true);
 
